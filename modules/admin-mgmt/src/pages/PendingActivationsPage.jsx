@@ -42,7 +42,7 @@ export default function PendingActivationsPage() {
     setBulkModal({ open: false, action: null, reason: '' })
     let outcome
     if (action === 'activate') {
-      outcome = await bulk.executeBulk((row) => activateAdminUser(row.id))
+      outcome = await bulk.executeBulk((row) => activateAdminUser(row.id, row))
       reportBulk(outcome, 'admin(s) activated')
     } else if (action === 'reject') {
       outcome = await bulk.executeBulk((row) => rejectAdminUser(row.id, reason))
@@ -57,12 +57,13 @@ export default function PendingActivationsPage() {
       message: 'This admin user will be able to sign in immediately.',
       confirmLabel: 'Activate',
       onConfirm: async () => {
-        const { error: mutationError } = await activateAdminUser(row.id)
+        const { error: mutationError, emailError } = await activateAdminUser(row.id, row)
         if (mutationError) {
           showError(mutationError.message || String(mutationError))
           return
         }
-        showSuccess('Admin user activated.')
+        if (emailError) showError(`Admin user activated, but the email could not be sent: ${emailError}`)
+        else showSuccess(`Admin user activated. ${row.email} has been emailed.`)
         await loadPending()
       },
     })

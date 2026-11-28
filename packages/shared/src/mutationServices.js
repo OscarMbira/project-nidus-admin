@@ -37,7 +37,7 @@ export function buildAdminInvitationEmail(details, link) {
       `<p>${escapeHtml(details?.invited_by || 'A system administrator')} has invited you to the Project Nidus Admin Console as <strong>${escapeHtml(details?.role_label || details?.role || 'Admin')}</strong>.</p>`,
       message,
       `<p><a href="${escapeHtml(link)}">Set up your account</a></p>`,
-      expires ? `<p>This link works until ${escapeHtml(expires)}. After you set up your account, an administrator activates it and you then set up two-factor authentication.</p>` : '',
+      expires ? `<p>This link works until ${escapeHtml(expires)}. You set up your password and two-factor authentication there; an administrator then activates your account and you are emailed when you can sign in.</p>` : '',
       '<p>If you were not expecting this invitation, ignore this email.</p>',
     ].join('\n'),
   }
@@ -58,11 +58,31 @@ export async function sendAdminInvitationEmail(ref, origin = globalThis.location
   return { link, error: sent.error ? (sent.error.message || String(sent.error)) : null }
 }
 
-export async function activateAdminUser(adminUserId) {
-  return rpc('activate_admin_user', {
+/** The "your account is active" email, with the sign-in link. */
+export function buildAdminActivatedEmail(admin, loginLink) {
+  return {
+    subject: 'Your Project Nidus Admin Console account is active',
+    html: [
+      `<p>Hello ${escapeHtml(admin?.full_name || '')},</p>`.replace(' ,', ','),
+      '<p>Your Project Nidus Admin Console account has been activated.</p>',
+      `<p><a href="${escapeHtml(loginLink)}">Sign in</a> with your email, password and the code from your authenticator app.</p>`,
+    ].join('\n'),
+  }
+}
+
+/**
+ * Activate a pending admin. When `admin.email` is given, the admin is emailed that they can now sign in; a failed
+ * email does not undo the activation and is returned as `emailError`.
+ */
+export async function activateAdminUser(adminUserId, admin = null, origin = globalThis.location?.origin || '') {
+  const result = await rpc('activate_admin_user', {
     p_admin_user_id: adminUserId,
     p_activated_by_id: await getCurrentAdminUserId(),
   })
+  if (result.error || !admin?.email) return result
+  const { subject, html } = buildAdminActivatedEmail(admin, `${String(origin).replace(/\/$/, '')}/login`)
+  const sent = await dispatchEmail({ to: admin.email, subject, html })
+  return { ...result, emailError: sent.error ? (sent.error.message || String(sent.error)) : null }
 }
 
 export async function rejectAdminUser(adminUserId, reason) {

@@ -7,7 +7,7 @@ vi.mock('../adminContext.jsx', () => ({ getCurrentAdminUserId: async () => 'admi
 const dispatchEmail = vi.fn()
 vi.mock('../emailCentreServices.js', () => ({ dispatchEmail: (...a) => dispatchEmail(...a) }))
 
-const { buildAdminInvitationEmail, sendAdminInvitationEmail } = await import('../mutationServices.js')
+const { buildAdminInvitationEmail, sendAdminInvitationEmail, activateAdminUser } = await import('../mutationServices.js')
 
 const DETAILS = { token: 'tok123', email: 'head.of.it@company.example', role: 'system_admin', role_label: 'System Admin', message: 'Welcome <team>', expires_at: '2026-12-01T10:00:00Z', invited_by: 'Head of Platform' }
 
@@ -37,5 +37,16 @@ describe('admin invitation email', () => {
     expect(await sendAdminInvitationEmail('user-9', 'http://localhost:5175')).toEqual({ link: 'http://localhost:5175/setup/tok123', error: 'Send failed (500)' })
     rpc.mockResolvedValueOnce({ data: null, error: 'There is no pending invitation for this admin' })
     expect(await sendAdminInvitationEmail('user-9', 'http://localhost:5175')).toEqual({ link: null, error: 'There is no pending invitation for this admin' })
+  })
+
+  it('emails the admin a sign-in link on activation, and keeps the activation when the email fails', async () => {
+    rpc.mockResolvedValueOnce({ data: true, error: null })
+    dispatchEmail.mockResolvedValueOnce({ data: {}, error: null })
+    const ok = await activateAdminUser('user-9', { email: 'head.of.it@company.example', full_name: 'Head of IT' }, 'http://localhost:5175')
+    expect(ok).toEqual({ data: true, error: null, emailError: null })
+    expect(dispatchEmail.mock.calls[0][0].html).toContain('href="http://localhost:5175/login"')
+    rpc.mockResolvedValueOnce({ data: true, error: null })
+    dispatchEmail.mockResolvedValueOnce({ data: null, error: new Error('Send failed (500)') })
+    expect((await activateAdminUser('user-9', { email: 'head.of.it@company.example' })).emailError).toBe('Send failed (500)')
   })
 })
