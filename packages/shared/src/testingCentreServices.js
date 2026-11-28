@@ -1,26 +1,27 @@
 import { getAdminDb, getPublicDb, getAdminSupabaseConfig } from './supabase.js'
 import { getCurrentAdminUserId } from './adminContext.jsx'
 
-const remoteUrl = (envKey, port) =>
-  import.meta.env[envKey] || `http://localhost:${port}/assets/remoteEntry.js`
+// Each address is read by name (import.meta.env.VITE_…). Reading import.meta.env with a computed key made Vite
+// copy EVERY VITE_ setting, the service key included, into the browser bundle (found by the v1360 gate).
+const remoteUrl = (value, port) => value || `http://localhost:${port}/assets/remoteEntry.js`
 
 const MODULE_REMOTES = [
-  ['users', remoteUrl('VITE_ADMIN_USERS_URL', 5180)],
-  ['subscriptions', remoteUrl('VITE_ADMIN_SUBSCRIPTIONS_URL', 5181)],
-  ['system', remoteUrl('VITE_ADMIN_SYSTEM_URL', 5182)],
-  ['support', remoteUrl('VITE_ADMIN_SUPPORT_URL', 5183)],
-  ['errors', remoteUrl('VITE_ADMIN_ERRORS_URL', 5184)],
-  ['mirrors', remoteUrl('VITE_ADMIN_MIRRORS_URL', 5185)],
-  ['platform', remoteUrl('VITE_ADMIN_PLATFORM_URL', 5186)],
-  ['simulator', remoteUrl('VITE_ADMIN_SIMULATOR_URL', 5187)],
-  ['security', remoteUrl('VITE_ADMIN_SECURITY_URL', 5188)],
-  ['content', remoteUrl('VITE_ADMIN_CONTENT_URL', 5189)],
-  ['feedback', remoteUrl('VITE_ADMIN_FEEDBACK_URL', 5190)],
-  ['audit', remoteUrl('VITE_ADMIN_AUDIT_URL', 5191)],
-  ['admin-mgmt', remoteUrl('VITE_ADMIN_ADMIN_MGMT_URL', 5192)],
-  ['batch-ops', remoteUrl('VITE_ADMIN_BATCH_OPS_URL', 5193)],
-  ['affiliates', remoteUrl('VITE_ADMIN_AFFILIATES_URL', 5194)],
-  ['system-testers', remoteUrl('VITE_ADMIN_SYSTEM_TESTERS_URL', 5195)],
+  ['users', remoteUrl(import.meta.env.VITE_ADMIN_USERS_URL, 5180)],
+  ['subscriptions', remoteUrl(import.meta.env.VITE_ADMIN_SUBSCRIPTIONS_URL, 5181)],
+  ['system', remoteUrl(import.meta.env.VITE_ADMIN_SYSTEM_URL, 5182)],
+  ['support', remoteUrl(import.meta.env.VITE_ADMIN_SUPPORT_URL, 5183)],
+  ['errors', remoteUrl(import.meta.env.VITE_ADMIN_ERRORS_URL, 5184)],
+  ['mirrors', remoteUrl(import.meta.env.VITE_ADMIN_MIRRORS_URL, 5185)],
+  ['platform', remoteUrl(import.meta.env.VITE_ADMIN_PLATFORM_URL, 5186)],
+  ['simulator', remoteUrl(import.meta.env.VITE_ADMIN_SIMULATOR_URL, 5187)],
+  ['security', remoteUrl(import.meta.env.VITE_ADMIN_SECURITY_URL, 5188)],
+  ['content', remoteUrl(import.meta.env.VITE_ADMIN_CONTENT_URL, 5189)],
+  ['feedback', remoteUrl(import.meta.env.VITE_ADMIN_FEEDBACK_URL, 5190)],
+  ['audit', remoteUrl(import.meta.env.VITE_ADMIN_AUDIT_URL, 5191)],
+  ['admin-mgmt', remoteUrl(import.meta.env.VITE_ADMIN_ADMIN_MGMT_URL, 5192)],
+  ['batch-ops', remoteUrl(import.meta.env.VITE_ADMIN_BATCH_OPS_URL, 5193)],
+  ['affiliates', remoteUrl(import.meta.env.VITE_ADMIN_AFFILIATES_URL, 5194)],
+  ['system-testers', remoteUrl(import.meta.env.VITE_ADMIN_SYSTEM_TESTERS_URL, 5195)],
 ]
 
 const q = (client, table, select, opts = {}) => {
