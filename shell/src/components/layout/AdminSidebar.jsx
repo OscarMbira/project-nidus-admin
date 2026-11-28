@@ -214,7 +214,7 @@ function NavGroup({ sectionId, group, siblingGroups, sectionItems, pathname, rol
             const isHistoryItem = item.path?.endsWith('-history')
             const isActive = isNavItemActive(pathname, item, sectionItems, role)
             return (
-              <AdminSidebarNavTreeRow key={item.path}>
+              <AdminSidebarNavTreeRow key={item.id || item.path}>
                 <NavLink
                   to={item.path}
                   title={item.label}
@@ -453,7 +453,7 @@ export default function AdminSidebar({ collapsed }) {
       <nav className="min-h-0 overflow-y-auto overflow-x-hidden p-2 pt-3 text-xs">
         {STANDALONE.filter((item) => canSee(item, role)).map((item) => (
           <NavLink
-            key={item.path}
+            key={item.id || item.path}
             to={item.path}
             title={item.label}
             className={({ isActive }) =>
@@ -475,7 +475,7 @@ export default function AdminSidebar({ collapsed }) {
           if (collapsed) {
             return sectionItems.map((item) => (
               <NavLink
-                key={item.path}
+                key={item.id || item.path}
                 to={item.path}
                 title={item.label}
                 className={() =>

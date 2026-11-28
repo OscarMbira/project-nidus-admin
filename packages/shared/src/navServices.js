@@ -22,6 +22,7 @@ export function buildAdminNavTree(nodes) {
   const standalone = sorted
     .filter((n) => n.node_type === 'standalone')
     .map((n) => ({
+      id: n.node_key,
       label: n.label,
       path: n.path,
       roles: n.roles || [],
@@ -36,6 +37,7 @@ export function buildAdminNavTree(nodes) {
       items: sorted
         .filter((n) => n.node_type === 'item' && n.parent_key === group.node_key)
         .map((item) => ({
+          id: item.node_key,
           label: item.label,
           path: item.path,
           roles: item.roles || [],

@@ -599,21 +599,31 @@ export const fetchAdminUsers = (opts = {}) =>
     limit: opts.limit || 500,
   })
 
-// The admin who invited / created this admin, for display (self-reference admin_users.created_by).
-const INVITER = 'inviter:admin_users!admin_users_created_by_fkey(full_name, email)'
+/**
+ * Add `inviter` ({ full_name, email }) for each row's created_by admin, with one extra query. Not an embedded
+ * select: the live database has no named foreign key for admin_users.created_by, so an embed fails (PGRST200).
+ * A failed name lookup leaves the rows as they are (the id is shown instead).
+ */
+async function attachInviters(rows) {
+  const ids = [...new Set((rows || []).map((r) => r.created_by).filter(Boolean))]
+  if (!ids.length) return rows
+  const { data } = await getAdminDb().from('admin_users').select('id, full_name, email').in('id', ids)
+  const byId = new Map((data || []).map((a) => [a.id, a]))
+  return rows.map((r) => ({ ...r, inviter: byId.get(r.created_by) || null }))
+}
 
-/** Name to show for the admin who invited / created a row loaded with INVITER (falls back to the id). */
+/** Name to show for the admin who invited / created this admin (falls back to the id). */
 export const adminInviterLabel = (row) => row?.inviter?.full_name || row?.inviter?.email || row?.created_by || null
 
 export const fetchAdminUserById = (id) =>
-  q(getAdminDb(), 'admin_users', `*, ${INVITER}`, { filters: [{ op: 'eq', col: 'id', val: id }], limit: 1 })
-    .then(({ data, error }) => ({ data: data?.[0] ?? null, error }))
+  q(getAdminDb(), 'admin_users', '*', { filters: [{ op: 'eq', col: 'id', val: id }], limit: 1 })
+    .then(async ({ data, error }) => ({ data: error || !data?.[0] ? null : (await attachInviters([data[0]]))[0], error }))
 
 export const fetchPendingActivations = () =>
-  q(getAdminDb(), 'admin_users', `id, email, full_name, role, activation_status, created_at, created_by, ${INVITER}`, {
+  q(getAdminDb(), 'admin_users', 'id, email, full_name, role, activation_status, created_at, created_by', {
     filters: [{ op: 'eq', col: 'activation_status', val: 'pending_activation' }],
     order: { column: 'created_at', asc: false },
-  })
+  }).then(async ({ data, error }) => ({ data: error ? data : await attachInviters(data || []), error }))
 
 export const fetchAdminInvitations = () =>
   q(getAdminDb(), 'admin_invitations', 'id, email, target_role, status, expires_at, created_at, invited_by', {
