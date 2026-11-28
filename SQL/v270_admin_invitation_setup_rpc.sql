@@ -139,7 +139,7 @@ RETURNS UUID
 LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path = admin, public, extensions
-AS $
+AS $$
 DECLARE
     v_invited_by_id UUID;
     v_normalized_email TEXT;
@@ -291,7 +291,7 @@ BEGIN
 
     RETURN v_invitation_id;
 END;
-$;
+$$;
 
 NOTIFY pgrst, 'reload schema';
 
