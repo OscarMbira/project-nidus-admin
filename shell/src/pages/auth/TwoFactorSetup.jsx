@@ -6,8 +6,7 @@ import {
   generateQrDataUrl,
   verifyTotpCode,
   generateBackupCodes,
-  saveBackupCodes,
-  saveTotpSecret,
+  hashBackupCodes,
 } from '../../services/twoFactorService.js'
 import { AdminForm, AdminField, inputClass } from '@nidus-admin/ui'
 
@@ -24,6 +23,7 @@ export default function TwoFactorSetup() {
   const [savedCodes, setSavedCodes] = useState(false)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(true)
+  const [completing, setCompleting] = useState(false)
 
   useEffect(() => {
     const raw = sessionStorage.getItem(SETUP_KEY)
@@ -61,46 +61,36 @@ export default function TwoFactorSetup() {
       return
     }
 
-    const { data: authData, error: authErr } = await adminDb.auth.signUp({
-      email: setup.email,
-      password: setup.password,
+    setError('')
+    setCompleting(true)
+    // Create the sign-in account. If the email already has one (e.g. a Platform login), sign in with it instead.
+    const { error: authErr } = await adminDb.auth.signUp({ email: setup.email, password: setup.password })
+    if (authErr) {
+      if (!/already/i.test(authErr.message || '')) {
+        setCompleting(false)
+        setError(`Unable to complete setup: ${authErr.message}`)
+        return
+      }
+      const { error: signInErr } = await adminDb.auth.signInWithPassword({ email: setup.email, password: setup.password })
+      if (signInErr) {
+        setCompleting(false)
+        setError('This email already has a sign-in account. Go back and enter that account’s password.')
+        return
+      }
+    }
+
+    // Link the account to the invited admin record, store 2FA and mark the invitation used (Admin SQL v270).
+    const { error: completeErr } = await adminDb.rpc('complete_admin_invitation', {
+      p_token: token,
+      p_full_name: setup.fullName,
+      p_totp_secret: secret,
+      p_backup_codes: await hashBackupCodes(backupCodes),
     })
-    if (authErr && !authErr.message?.includes('already')) {
-      setError('Unable to complete setup.')
+    if (completeErr) {
+      setCompleting(false)
+      setError(`Unable to complete setup: ${completeErr.message}`)
       return
     }
-
-    let authUserId = authData?.user?.id
-    if (!authUserId) {
-      const { data: signIn } = await adminDb.auth.signInWithPassword({
-        email: setup.email,
-        password: setup.password,
-      })
-      authUserId = signIn?.user?.id
-    }
-
-    const { data: adminRow, error: insertErr } = await adminDb.from('admin_users').insert({
-      auth_user_id: authUserId,
-      email: setup.email,
-      full_name: setup.fullName,
-      role: setup.targetRole,
-      activation_status: 'pending_activation',
-      created_by: setup.invitedBy,
-      is_2fa_configured: true,
-      totp_secret: secret,
-      registration_ip: null,
-    }).select('id').single()
-
-    if (insertErr) {
-      setError('Unable to complete setup.')
-      return
-    }
-
-    await saveBackupCodes(adminRow.id, backupCodes)
-    await adminDb.from('admin_invitations').update({
-      status: 'used',
-      used_at: new Date().toISOString(),
-    }).eq('id', setup.inviteId)
 
     await adminDb.auth.signOut()
     sessionStorage.removeItem(SETUP_KEY)
@@ -143,7 +133,7 @@ export default function TwoFactorSetup() {
               I have saved my recovery codes
             </label>
             {error && <p className="text-sm text-red-400">{error}</p>}
-            <button type="button" onClick={handleComplete} className="w-full rounded bg-gray-700 py-2 text-sm text-white">Complete setup</button>
+            <button type="button" onClick={handleComplete} disabled={completing} className="w-full rounded bg-gray-700 py-2 text-sm text-white disabled:opacity-50">{completing ? 'Completing setup…' : 'Complete setup'}</button>
           </>
         )}
       </div>

@@ -615,6 +615,15 @@ export const fetchAdminInvitations = () =>
     filters: [{ op: 'eq', col: 'status', val: 'pending' }],
   })
 
+/** True when a pending, unexpired invitation exists for this email (so the page re-sends it instead of inviting). */
+export const hasPendingAdminInvitation = (email) =>
+  getAdminDb().from('admin_invitations').select('id')
+    .eq('email', String(email || '').trim().toLowerCase()) // invite_admin_user stores emails lower-cased
+    .eq('status', 'pending')
+    .gt('expires_at', new Date().toISOString())
+    .limit(1)
+    .then(({ data, error }) => ({ data: !error && (data?.length || 0) > 0, error }))
+
 export const fetchAdminSessions = (opts = {}) =>
   q(getAdminDb(), 'admin_sessions', 'id, admin_user_id, ip_address, user_agent, started_at, expires_at, is_active, ended_at', {
     order: { column: 'started_at', asc: false },

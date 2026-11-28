@@ -78,10 +78,13 @@ async function hashCode(code) {
   return Array.from(new Uint8Array(hash)).map((b) => b.toString(16).padStart(2, '0')).join('')
 }
 
+/** Recovery codes as stored: [{ hash, used_at: null }] (SHA-256 hex; the plain codes are never stored). */
+export async function hashBackupCodes(plainCodes) {
+  return Promise.all(plainCodes.map(async (code) => ({ hash: await hashCode(code), used_at: null })))
+}
+
 export async function saveBackupCodes(adminUserId, plainCodes) {
-  const hashed = await Promise.all(
-    plainCodes.map(async (code) => ({ hash: await hashCode(code), used_at: null })),
-  )
+  const hashed = await hashBackupCodes(plainCodes)
   await adminDb.from('admin_users').update({ backup_codes: hashed }).eq('id', adminUserId)
   return plainCodes
 }

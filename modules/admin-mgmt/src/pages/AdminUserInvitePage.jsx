@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { inviteAdminUser, sendAdminInvitationEmail } from '@nidus-admin/shared'
+import { hasPendingAdminInvitation, inviteAdminUser, sendAdminInvitationEmail } from '@nidus-admin/shared'
 import { AdminField, AdminForm, inputClass, useToast, DetailAuditTabList } from '@nidus-admin/ui'
 
 const INVITABLE_ROLES = [
@@ -41,11 +41,14 @@ export default function AdminUserInvitePage() {
     if (Object.keys(nextErrors).length > 0) return
 
     setSubmitting(true)
-    const { data: invitationId, error } = await inviteAdminUser(email.trim(), targetRole, customMessage.trim(), Number(expiryHours))
-    // Already invited (the admin record exists, or a pending invitation does): email the pending invitation's link
-    // again instead of failing. If nothing is pending (e.g. the admin is already active), show the original message.
+    // A pending invitation for this email already exists: email its link again rather than sending a second invite
+    // (which the database would refuse). Checked first so no failed request is made.
+    const { data: pending } = await hasPendingAdminInvitation(email.trim())
+    const { data: invitationId, error } = pending
+      ? { data: null, error: null }
+      : await inviteAdminUser(email.trim(), targetRole, customMessage.trim(), Number(expiryHours))
     const message = error ? (error.message || String(error)) : ''
-    const resend = Boolean(error) && /pending invitation already exists|admin user already exists/i.test(message)
+    const resend = pending || (Boolean(error) && /pending invitation already exists/i.test(message))
     if (error && !resend) {
       setSubmitting(false)
       showError(message)
@@ -56,7 +59,7 @@ export default function AdminUserInvitePage() {
     const sent = await sendAdminInvitationEmail(resend ? email.trim() : invitationId)
     setSubmitting(false)
     if (resend && sent.error && !sent.link) {
-      showError(message)
+      showError(message || sent.error)
       return
     }
     if (sent.error) {

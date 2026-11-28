@@ -17,12 +17,9 @@ export default function AccountSetup() {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    adminDb.from('admin_invitations')
-      .select('*')
-      .eq('token', token)
-      .eq('status', 'pending')
-      .gt('expires_at', new Date().toISOString())
-      .maybeSingle()
+    // The invitee is not signed in, so the invitation is read through a token-checked function (Admin SQL v270);
+    // RLS hides admin_invitations from everyone but active admins.
+    adminDb.rpc('admin_invitation_preview', { p_token: token })
       .then(({ data, error: err }) => {
         if (err || !data) setError('This link is no longer valid.')
         else {
@@ -44,9 +41,6 @@ export default function AccountSetup() {
       email: invite.email,
       fullName,
       password,
-      targetRole: invite.target_role,
-      invitedBy: invite.invited_by,
-      inviteId: invite.id,
     }))
     navigate(`/setup/${token}/2fa`)
   }
