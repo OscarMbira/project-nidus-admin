@@ -5,14 +5,14 @@ export function getSupabaseAdmin() {
   loadEnv()
 
   const url = process.env.VITE_ADMIN_SUPABASE_URL || process.env.VITE_SUPABASE_URL
-  const serviceKey = process.env.VITE_ADMIN_SUPABASE_SERVICE_ROLE_KEY
+  const serviceKey = process.env.ADMIN_SUPABASE_SERVICE_ROLE_KEY || process.env.VITE_ADMIN_SUPABASE_SERVICE_ROLE_KEY
     || process.env.VITE_SUPABASE_ADMIN_KEY
     || process.env.SUPABASE_SERVICE_ROLE_KEY
 
   if (!url || !serviceKey) {
     return {
       client: null,
-      error: 'Set VITE_ADMIN_SUPABASE_URL and VITE_ADMIN_SUPABASE_SERVICE_ROLE_KEY in .env',
+      error: 'Set VITE_ADMIN_SUPABASE_URL and ADMIN_SUPABASE_SERVICE_ROLE_KEY in .env',
     }
   }
 

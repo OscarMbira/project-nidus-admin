@@ -17,10 +17,10 @@ if (fs.existsSync(envPath)) {
 }
 
 const url = process.env.VITE_ADMIN_SUPABASE_URL
-const serviceKey = process.env.VITE_ADMIN_SUPABASE_SERVICE_ROLE_KEY
+const serviceKey = process.env.ADMIN_SUPABASE_SERVICE_ROLE_KEY || process.env.VITE_ADMIN_SUPABASE_SERVICE_ROLE_KEY
 
 if (!url || !serviceKey) {
-  console.error('Set VITE_ADMIN_SUPABASE_URL and VITE_ADMIN_SUPABASE_SERVICE_ROLE_KEY in .env')
+  console.error('Set VITE_ADMIN_SUPABASE_URL and ADMIN_SUPABASE_SERVICE_ROLE_KEY in .env')
   process.exit(1)
 }
 

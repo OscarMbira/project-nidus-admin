@@ -46,6 +46,6 @@ export function printDatabaseSetupHelp() {
   console.error('')
   console.error('Option C — RPC-only scripts (backfill):')
   console.error('  pnpm run admin:seed-id-generation-display-id-backfill')
-  console.error('  Uses VITE_ADMIN_SUPABASE_SERVICE_ROLE_KEY — no SUPABASE_DB_PASSWORD needed.')
+  console.error('  Uses ADMIN_SUPABASE_SERVICE_ROLE_KEY — no SUPABASE_DB_PASSWORD needed.')
   console.error('')
 }

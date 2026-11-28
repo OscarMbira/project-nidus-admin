@@ -42,7 +42,7 @@ function resolveDatabaseUrl() {
 
 function getSupabaseAdmin() {
   const url = process.env.VITE_ADMIN_SUPABASE_URL
-  const serviceKey = process.env.VITE_ADMIN_SUPABASE_SERVICE_ROLE_KEY
+  const serviceKey = process.env.ADMIN_SUPABASE_SERVICE_ROLE_KEY || process.env.VITE_ADMIN_SUPABASE_SERVICE_ROLE_KEY
   if (!url || !serviceKey) return null
   return createClient(url, serviceKey, {
     db: { schema: 'admin' },
@@ -358,7 +358,7 @@ async function main() {
     return
   }
 
-  console.error('Set VITE_ADMIN_SUPABASE_URL + VITE_ADMIN_SUPABASE_SERVICE_ROLE_KEY in .env')
+  console.error('Set VITE_ADMIN_SUPABASE_URL + ADMIN_SUPABASE_SERVICE_ROLE_KEY in .env')
   console.error('(or SUPABASE_DB_PASSWORD / SUPABASE_DB_URL for direct Postgres)')
   process.exit(1)
 }
