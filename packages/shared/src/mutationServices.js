@@ -71,12 +71,13 @@ export function buildAdminActivatedEmail(admin, loginLink) {
 }
 
 /**
- * Activate a pending admin. When `admin.email` is given, the admin is emailed that they can now sign in; a failed
+ * Activate a pending admin. `notes` (why they are activated) is required (Admin SQL v271). When `admin.email` is given, the admin is emailed that they can now sign in; a failed
  * email does not undo the activation and is returned as `emailError`.
  */
-export async function activateAdminUser(adminUserId, admin = null, origin = globalThis.location?.origin || '') {
+export async function activateAdminUser(adminUserId, notes, admin = null, origin = globalThis.location?.origin || '') {
   const result = await rpc('activate_admin_user', {
     p_admin_user_id: adminUserId,
+    p_notes: String(notes || '').trim(),
     p_activated_by_id: await getCurrentAdminUserId(),
   })
   if (result.error || !admin?.email) return result

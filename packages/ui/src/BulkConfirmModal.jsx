@@ -9,6 +9,7 @@ export function BulkConfirmModal({
   confirmLabel = 'Confirm',
   danger = false,
   requireReason = false,
+  reasonLabel = 'Reason (required)',
   reason = '',
   onReasonChange,
   onConfirm,
@@ -42,8 +43,9 @@ export function BulkConfirmModal({
       )}
       {requireReason && (
         <textarea
-          className="mt-3 w-full rounded border border-gray-600 bg-gray-800 px-3 py-2 text-sm text-gray-100"
-          placeholder="Reason (required)"
+          className="mt-3 w-full rounded border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-100"
+          placeholder={reasonLabel}
+          aria-label={reasonLabel}
           rows={3}
           value={reason}
           onChange={(e) => onReasonChange?.(e.target.value)}

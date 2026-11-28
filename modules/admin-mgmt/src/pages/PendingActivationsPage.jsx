@@ -42,7 +42,7 @@ export default function PendingActivationsPage() {
     setBulkModal({ open: false, action: null, reason: '' })
     let outcome
     if (action === 'activate') {
-      outcome = await bulk.executeBulk((row) => activateAdminUser(row.id, row))
+      outcome = await bulk.executeBulk((row) => activateAdminUser(row.id, reason, row))
       reportBulk(outcome, 'admin(s) activated')
     } else if (action === 'reject') {
       outcome = await bulk.executeBulk((row) => rejectAdminUser(row.id, reason))
@@ -54,10 +54,12 @@ export default function PendingActivationsPage() {
   const handleActivate = (row) => {
     confirm({
       title: `Activate ${row.full_name || row.email}?`,
-      message: 'This admin user will be able to sign in immediately.',
+      message: 'This admin user will be able to sign in immediately. Activation notes are required for audit logging.',
       confirmLabel: 'Activate',
-      onConfirm: async () => {
-        const { error: mutationError, emailError } = await activateAdminUser(row.id, row)
+      requireReason: true,
+      reasonLabel: 'Activation notes (required)',
+      onConfirm: async (notes) => {
+        const { error: mutationError, emailError } = await activateAdminUser(row.id, notes, row)
         if (mutationError) {
           showError(mutationError.message || String(mutationError))
           return
@@ -162,12 +164,13 @@ export default function PendingActivationsPage() {
       <BulkConfirmModal
         open={bulkModal.open}
         title={bulkModal.action === 'activate' ? `Activate ${bulk.selectedCount} admin(s)?` : `Reject ${bulk.selectedCount} activation(s)?`}
-        message={bulkModal.action === 'activate' ? 'Selected admins will be able to sign in immediately.' : 'Rejected activations require a reason for audit logging.'}
+        message={bulkModal.action === 'activate' ? 'Selected admins will be able to sign in immediately. Activation notes are required for audit logging.' : 'Rejected activations require a reason for audit logging.'}
         items={bulk.selectedItems}
         itemLabel={(item) => item.full_name || item.email || item.id}
         confirmLabel={bulkModal.action === 'activate' ? 'Activate' : 'Reject'}
         danger={bulkModal.action === 'reject'}
-        requireReason={bulkModal.action === 'reject'}
+        requireReason
+        reasonLabel={bulkModal.action === 'activate' ? 'Activation notes (required)' : 'Reason (required)'}
         reason={bulkModal.reason}
         onReasonChange={(value) => setBulkModal((prev) => ({ ...prev, reason: value }))}
         onConfirm={confirmBulkAction}
