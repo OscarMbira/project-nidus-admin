@@ -4,6 +4,7 @@ import {
   PermissionGate,
   ADMIN_ROLES,
   ROLE_LABELS,
+  adminInviterLabel,
   fetchAdminUserById,
   fetchAuditLogForTarget,
   formatDate,
@@ -240,7 +241,7 @@ export default function AdminUserEditPage() {
               <AuditField label="Requires 2FA" value={adminUser.requires_2fa ? 'Yes' : 'No'} />
             </AuditCard>
             <AuditCard title="Record history" description="When this admin user was created and last changed.">
-              <AuditField label="Created by" value={adminUser.created_by || null} />
+              <AuditField label="Created by" value={adminInviterLabel(adminUser)} />
               <AuditTimestampPair dateLabel="Created at" value={adminUser.created_at} />
               <AuditField label="Updated by" value={adminUser.updated_by || null} />
               <AuditTimestampPair dateLabel="Last updated" value={adminUser.updated_at} />

@@ -599,12 +599,18 @@ export const fetchAdminUsers = (opts = {}) =>
     limit: opts.limit || 500,
   })
 
+// The admin who invited / created this admin, for display (self-reference admin_users.created_by).
+const INVITER = 'inviter:admin_users!admin_users_created_by_fkey(full_name, email)'
+
+/** Name to show for the admin who invited / created a row loaded with INVITER (falls back to the id). */
+export const adminInviterLabel = (row) => row?.inviter?.full_name || row?.inviter?.email || row?.created_by || null
+
 export const fetchAdminUserById = (id) =>
-  q(getAdminDb(), 'admin_users', '*', { filters: [{ op: 'eq', col: 'id', val: id }], limit: 1 })
+  q(getAdminDb(), 'admin_users', `*, ${INVITER}`, { filters: [{ op: 'eq', col: 'id', val: id }], limit: 1 })
     .then(({ data, error }) => ({ data: data?.[0] ?? null, error }))
 
 export const fetchPendingActivations = () =>
-  q(getAdminDb(), 'admin_users', 'id, email, full_name, role, activation_status, created_at, created_by', {
+  q(getAdminDb(), 'admin_users', `id, email, full_name, role, activation_status, created_at, created_by, ${INVITER}`, {
     filters: [{ op: 'eq', col: 'activation_status', val: 'pending_activation' }],
     order: { column: 'created_at', asc: false },
   })

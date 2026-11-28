@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { PermissionGate, activateAdminUser, fetchPendingActivations, formatDate, rejectAdminUser, ROLE_LABELS, useBulkSelection } from '@nidus-admin/shared'
+import { PermissionGate, activateAdminUser, adminInviterLabel, fetchPendingActivations, formatDate, rejectAdminUser, ROLE_LABELS, useBulkSelection } from '@nidus-admin/shared'
 import { AdminBadge, AdminTable, BulkActionBar, BulkConfirmModal, EmptyState, LoadingState, useConfirmAction, useToast } from '@nidus-admin/ui'
 
 export default function PendingActivationsPage() {
@@ -116,7 +116,7 @@ export default function PendingActivationsPage() {
               label: 'Role',
               render: (r) => <AdminBadge label={ROLE_LABELS[r.role] || r.role} variant={r.role} />,
             },
-            { key: 'created_by', label: 'Invited By', render: (r) => r.created_by || '—' },
+            { key: 'created_by', label: 'Invited By', render: (r) => adminInviterLabel(r) || '—' },
             { key: 'created_at', label: 'Requested At', render: (r) => formatDate(r.created_at) },
             {
               key: 'actions',
