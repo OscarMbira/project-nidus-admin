@@ -3,9 +3,9 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import {
   assignTicket,
   createTicketReply,
-  fetchAdminUsers,
   fetchErrorAggregationByHash,
   fetchLatestErrorLogEntry,
+  fetchTicketAssigneesScoped,
   fetchTicketById,
   fetchTicketMessages,
   formatDate,
@@ -69,14 +69,14 @@ export default function SupportTicketDetailPage() {
     const [ticketRes, messagesRes, adminsRes] = await Promise.all([
       fetchTicketById(ticketId),
       fetchTicketMessages(ticketId),
-      fetchAdminUsers(),
+      fetchTicketAssigneesScoped(ticketId),
     ])
 
     if (ticketRes.error || messagesRes.error || adminsRes.error) {
       setError(
         ticketRes.error?.message
         || messagesRes.error?.message
-        || adminsRes.error?.message
+        || adminsRes.error
         || String(ticketRes.error || messagesRes.error || adminsRes.error),
       )
       setLoading(false)
@@ -85,7 +85,7 @@ export default function SupportTicketDetailPage() {
 
     setTicket(ticketRes.data || null)
     setMessages(messagesRes.data || [])
-    setAdminUsers((adminsRes.data || []).filter((u) => u.activation_status === 'active'))
+    setAdminUsers(adminsRes.data || [])
     setStatusDraft(ticketRes.data?.status || 'open')
     setPriorityDraft(ticketRes.data?.priority || 'medium')
     setAssigneeDraft(ticketRes.data?.assigned_to || 'unassigned')

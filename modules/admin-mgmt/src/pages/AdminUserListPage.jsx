@@ -7,8 +7,7 @@ import {
   ROLE_LABELS,
   deactivateAdminUser,
   fetchAdminUsers,
-  formatDate,
-  formatDateShort,
+  formatDateTime,
   navId,
   reactivateAdminUser,
   suspendAdminUser,
@@ -316,7 +315,9 @@ export default function AdminUserListPage() {
                 ),
               },
               { key: 'last_login_at', label: 'Last Login', render: (r) => (
-                <span title={formatDate(r.last_login_at)}>{formatDateShort(r.last_login_at)}</span>
+                <span className="text-gray-700 dark:text-gray-200 whitespace-nowrap" title={formatDateTime(r.last_login_at)}>
+                  {formatDateTime(r.last_login_at)}
+                </span>
               ) },
               {
                 key: 'actions',

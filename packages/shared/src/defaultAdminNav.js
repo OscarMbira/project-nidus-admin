@@ -184,6 +184,7 @@ export const DEFAULT_NAV_SECTIONS = [
         label: 'Support',
         items: [
           { label: 'Support Tickets', path: '/support/support-ticket-list', roles: ['super_admin', 'system_admin', 'support_admin'], activePaths: ['/support/support-ticket-detail'] },
+          { label: 'Scope Packs', path: '/support/scope-packs', roles: ['super_admin', 'system_admin'], activePaths: ['/support/scope-pack-detail'] },
           { label: 'Announcements', path: '/support/announcements', roles: ['super_admin', 'system_admin', 'support_admin'] },
           { label: 'Error Dashboard', path: '/errors/error-dashboard', roles: ['super_admin', 'system_admin', 'support_admin'] },
         ],

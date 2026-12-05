@@ -7,6 +7,12 @@ import {
   targetTableLookupCandidates,
 } from './idGenerationRuleUtils.js'
 
+/** True when PostgREST has not loaded the v220 scoped RPC yet (pre-migration only). */
+function isMissingScopedRpc(err) {
+  const m = String(err?.message || err || '').toLowerCase()
+  return m.includes('could not find') || m.includes('does not exist') || m.includes('pgrst202') || m.includes('42883')
+}
+
 const q = (client, table, select, opts = {}) => {
   if (!client) return Promise.resolve({ data: [], error: null, count: 0 })
   let query = client.from(table).select(select, opts.count ? { count: 'exact' } : undefined)
@@ -89,6 +95,31 @@ const userListQueryOpts = (opts = {}) => ({
 })
 
 export async function fetchUsers(opts = {}) {
+  // v220: prefer scoped RPC (fail-closed for unscoped non–super admins)
+  try {
+    const { fetchUsersScoped } = await import('./supportScopeServices.js')
+    const scoped = await fetchUsersScoped()
+    if (!scoped.error) {
+      let rows = scoped.data || []
+      if (opts.filters?.length) {
+        // client-side filter passthrough for existing callers
+        for (const f of opts.filters) {
+          if (f.op === 'eq') rows = rows.filter((r) => r[f.col] === f.val)
+          if (f.op === 'ilike') {
+            const needle = String(f.val || '').replace(/%/g, '').toLowerCase()
+            rows = rows.filter((r) => String(r[f.col] || '').toLowerCase().includes(needle))
+          }
+        }
+      }
+      if (opts.limit) rows = rows.slice(0, opts.limit)
+      return { data: rows, error: null, count: rows.length }
+    }
+    if (!isMissingScopedRpc(scoped.error)) {
+      return { data: [], error: scoped.error, count: 0 }
+    }
+  } catch {
+    /* fall through to legacy select */
+  }
   const db = getPublicDb()
   const queryOpts = userListQueryOpts(opts)
   let result = await q(db, 'users', USER_LIST_COLUMNS, queryOpts)
@@ -105,22 +136,55 @@ export async function fetchUsers(opts = {}) {
   return result
 }
 
-export const fetchUserById = (id) =>
-  q(getPublicDb(), 'users', '*', { filters: [{ op: 'eq', col: 'id', val: id }], limit: 1 })
+export async function fetchUserById(id) {
+  try {
+    const { fetchUserScoped } = await import('./supportScopeServices.js')
+    const scoped = await fetchUserScoped(id)
+    if (!scoped.error) return { data: scoped.data, error: null }
+    if (!isMissingScopedRpc(scoped.error)) return { data: null, error: scoped.error }
+  } catch {
+    /* fall through only when the service import fails */
+  }
+  return q(getPublicDb(), 'users', '*', { filters: [{ op: 'eq', col: 'id', val: id }], limit: 1 })
     .then(({ data, error }) => ({ data: data?.[0] ?? null, error }))
+}
 
-export const fetchAccounts = (opts = {}) =>
-  q(getPublicDb(), 'accounts', 'id, account_name, is_verified, is_suspended, created_at, owner_user_id, product_edition', {
+export async function fetchAccounts(opts = {}) {
+  try {
+    const { fetchAccountsScoped } = await import('./supportScopeServices.js')
+    const scoped = await fetchAccountsScoped()
+    if (!scoped.error) {
+      let rows = scoped.data || []
+      if (opts.limit) rows = rows.slice(0, opts.limit)
+      return { data: rows, error: null, count: rows.length }
+    }
+    if (!isMissingScopedRpc(scoped.error)) {
+      return { data: [], error: scoped.error, count: 0 }
+    }
+  } catch {
+    /* fall through */
+  }
+  return q(getPublicDb(), 'accounts', 'id, account_name, is_verified, is_suspended, created_at, owner_user_id, product_edition, country_code', {
     order: { column: 'created_at', asc: false },
     limit: opts.limit || 500,
     range: opts.range,
     filters: opts.filters,
     count: opts.count,
   })
+}
 
-export const fetchAccountById = (id) =>
-  q(getPublicDb(), 'accounts', '*', { filters: [{ op: 'eq', col: 'id', val: id }], limit: 1 })
+export async function fetchAccountById(id) {
+  try {
+    const { fetchAccountScoped } = await import('./supportScopeServices.js')
+    const scoped = await fetchAccountScoped(id)
+    if (!scoped.error) return { data: scoped.data, error: null }
+    if (!isMissingScopedRpc(scoped.error)) return { data: null, error: scoped.error }
+  } catch {
+    /* fall through only when the service import fails */
+  }
+  return q(getPublicDb(), 'accounts', '*', { filters: [{ op: 'eq', col: 'id', val: id }], limit: 1 })
     .then(({ data, error }) => ({ data: data?.[0] ?? null, error }))
+}
 
 export async function fetchAccountMembers(accountId) {
   const adminDb = getAdminDb()
@@ -363,18 +427,48 @@ export const fetchFeatureFlags = (opts = {}) =>
 export const fetchMaintenanceWindows = () =>
   q(getAdminDb(), 'maintenance_windows', '*', { order: { column: 'scheduled_start', asc: false }, limit: 100 })
 
-export const fetchSupportTickets = (opts = {}) =>
-  q(getAdminDb(), 'support_tickets', 'id, subject, status, priority, category, created_at, assigned_to, user_id', {
+export async function fetchSupportTickets(opts = {}) {
+  try {
+    const { fetchSupportTicketsScoped } = await import('./supportScopeServices.js')
+    const scoped = await fetchSupportTicketsScoped()
+    if (!scoped.error) {
+      let rows = scoped.data || []
+      if (opts.limit) rows = rows.slice(0, opts.limit)
+      return { data: rows, error: null, count: rows.length }
+    }
+    if (!isMissingScopedRpc(scoped.error)) {
+      return { data: [], error: scoped.error, count: 0 }
+    }
+  } catch {
+    /* fall through */
+  }
+  return q(getAdminDb(), 'support_tickets', 'id, subject, status, priority, category, created_at, assigned_to, user_id', {
     order: { column: 'created_at', asc: false },
     limit: opts.limit || 500,
     range: opts.range,
     filters: opts.filters,
     count: opts.count,
   })
+}
 
-export const fetchTicketById = (id) =>
-  q(getAdminDb(), 'support_tickets', '*', { filters: [{ op: 'eq', col: 'id', val: id }], limit: 1 })
+export async function fetchTicketById(id) {
+  try {
+    const { fetchSupportTicketsScoped } = await import('./supportScopeServices.js')
+    const scoped = await fetchSupportTicketsScoped()
+    if (!scoped.error) {
+      const hit = (scoped.data || []).find((t) => t.id === id)
+      if (!hit) return { data: null, error: 'Ticket not found or out of scope' }
+      return { data: hit, error: null }
+    }
+    if (!isMissingScopedRpc(scoped.error)) {
+      return { data: null, error: scoped.error }
+    }
+  } catch {
+    /* fall through */
+  }
+  return q(getAdminDb(), 'support_tickets', '*', { filters: [{ op: 'eq', col: 'id', val: id }], limit: 1 })
     .then(({ data, error }) => ({ data: data?.[0] ?? null, error }))
+}
 
 export const fetchTicketMessages = (ticketId) =>
   q(getAdminDb(), 'ticket_messages', '*', {

@@ -8,6 +8,7 @@ import {
   fetchAdminUserById,
   fetchAuditLogForTarget,
   formatDate,
+  listPacksForAdminUser,
   resetAdmin2fa,
   updateAdminUser,
   useDisplayId,
@@ -48,6 +49,7 @@ export default function AdminUserEditPage() {
   const [error, setError] = useState(null)
   const [adminUser, setAdminUser] = useState(null)
   const [auditEntries, setAuditEntries] = useState([])
+  const [scopePacks, setScopePacks] = useState([])
   const [detailTab, setDetailTab] = useState('details')
   const [formValues, setFormValues] = useState({
     full_name: '',
@@ -65,10 +67,11 @@ export default function AdminUserEditPage() {
     setLoading(true)
     setError(null)
 
-    const [userRes, auditPrimaryRes, auditFallbackRes] = await Promise.all([
+    const [userRes, auditPrimaryRes, auditFallbackRes, packsRes] = await Promise.all([
       fetchAdminUserById(userId),
       fetchAuditLogForTarget('admin_user', userId),
       fetchAuditLogForTarget('admin_users', userId),
+      listPacksForAdminUser(userId),
     ])
 
     if (userRes.error) {
@@ -93,6 +96,7 @@ export default function AdminUserEditPage() {
       requires_2fa: Boolean(userRes.data.requires_2fa),
     })
     setAuditEntries(mergedEntries)
+    setScopePacks(packsRes.error ? [] : (packsRes.data || []))
     setLoading(false)
   }
 
@@ -310,6 +314,29 @@ export default function AdminUserEditPage() {
                 <p className="text-xs uppercase text-gray-400">Created At</p>
                 <p className="mt-1 text-sm text-gray-200">{formatDate(adminUser.created_at)}</p>
               </div>
+            </div>
+
+            <div className="rounded border border-gray-700 bg-gray-950 p-3">
+              <p className="text-xs uppercase text-gray-400">Support scope packs</p>
+              <p className="mt-1 text-sm text-gray-200">
+                {adminUser.role === 'super_admin'
+                  ? 'Unrestricted (Super Admin — packs not required).'
+                  : scopePacks.length
+                    ? scopePacks.map((p) => p.display_id || p.name).join(', ')
+                    : 'None assigned — organisation lists stay empty until a pack is assigned (fail closed).'}
+              </p>
+              {scopePacks.length > 0 && (
+                <ul className="mt-2 space-y-1 text-sm text-gray-300">
+                  {scopePacks.map((p) => (
+                    <li key={p.id}>
+                      <span className="font-mono text-blue-400">{p.display_id || '—'}</span>
+                      {' — '}
+                      {p.name}
+                      {!p.is_active ? ' (inactive)' : ''}
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
             </fieldset>
 

@@ -41,6 +41,7 @@ export const ADMIN_ALL_ROUTES = [
   { path: '/system/test-fix-patterns', module: 'system', label: 'Fix Patterns' },
   // Support
   { path: '/support/support-ticket-list', module: 'support', label: 'Support Tickets' },
+  { path: '/support/scope-packs', module: 'support', label: 'Scope Packs' },
   { path: '/support/announcements', module: 'support', label: 'Announcements' },
   // Errors
   { path: '/errors/error-dashboard', module: 'errors', label: 'Error Dashboard' },
@@ -200,6 +201,7 @@ export const ADMIN_FEATURE_TESTS = {
   ],
   support: [
     { name: 'Support tickets', path: '/support/support-ticket-list', operation: 'read' },
+    { name: 'Scope packs', path: '/support/scope-packs', operation: 'read' },
     { name: 'Announcements', path: '/support/announcements', operation: 'read' },
   ],
   errors: [
