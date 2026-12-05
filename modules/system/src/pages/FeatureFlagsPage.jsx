@@ -3,6 +3,7 @@ import { createFeatureFlag, deleteFeatureFlag, fetchFeatureFlags, formatDate, ge
 import {
   AdminField,
   AdminForm,
+  inputClass,
   AdminIconActionButton,
   AdminModal,
   EmptyState,

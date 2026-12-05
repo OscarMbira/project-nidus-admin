@@ -8,6 +8,7 @@ import {
 } from '@nidus-admin/shared'
 import {
   AdminField,
+  inputClass,
   AdminForm,
   AdminIconActionButton,
   AdminModal,

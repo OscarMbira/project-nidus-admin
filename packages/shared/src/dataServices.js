@@ -566,7 +566,8 @@ export const fetchAdminActivity = async (opts = {}) => {
   const db = getPublicDb()
   if (!db) return { data: [], error: null, count: 0 }
 
-  const enhancedSelect = 'id, action_type, action_category, admin_user_id, target_type, target_name, metadata, created_at'
+  // The table's JSON column is `details` (monorepo v80); read it as `metadata` (v1360 Admin crawl: 400 on every visit).
+  const enhancedSelect = 'id, action_type, action_category, admin_user_id, target_type, target_name, metadata:details, created_at'
   const fallbackSelect = 'id, action_type, action_category, target_name, created_at'
 
   const run = async (selectClause) => {

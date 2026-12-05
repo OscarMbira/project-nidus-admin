@@ -13,6 +13,7 @@ import {
   AdminCard,
   AdminField,
   AdminForm,
+  inputClass,
   EmptyState,
   LoadingState,
   SearchBar,

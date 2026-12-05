@@ -147,7 +147,8 @@ function loadNavState(role) {
         openSectionId = parsed.openSectionId
       } else if (typeof parsed === 'object' && parsed !== null) {
         const legacyOpen = Object.keys(parsed).find(
-          (id) => parsed[id] && NAV_SECTIONS.some((section) => section.id === id && canSee(section, role)),
+          // Module level: the live menu is not loaded yet, so check against the default menu sections.
+          (id) => parsed[id] && getDefaultAdminNav().sections.some((section) => section.id === id && canSee(section, role)),
         )
         if (legacyOpen) openSectionId = legacyOpen
       }

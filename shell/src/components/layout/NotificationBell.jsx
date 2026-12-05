@@ -146,9 +146,9 @@ export default function NotificationBell() {
 
           <div className="max-h-96 overflow-y-auto">
             {loading ? (
-              <p className="px-4 py-6 text-center text-sm text-gray-500">Loading...</p>
+              <p className="px-4 py-6 text-center text-sm text-gray-400">Loading...</p>
             ) : !items.length ? (
-              <p className="px-4 py-6 text-center text-sm text-gray-500">No unread notifications</p>
+              <p className="px-4 py-6 text-center text-sm text-gray-400">No unread notifications</p>
             ) : (
               items.map((item) => (
                 <div
@@ -167,17 +167,17 @@ export default function NotificationBell() {
                         {item.severity || 'info'}
                       </span>
                       {item.category && (
-                        <span className="text-[10px] uppercase text-gray-500">{item.category}</span>
+                        <span className="text-[10px] uppercase text-gray-400">{item.category}</span>
                       )}
                     </div>
                     <p className="truncate text-sm font-medium text-gray-100">{item.title}</p>
                     <p className="mt-0.5 line-clamp-2 text-xs text-gray-400">{item.message}</p>
-                    <p className="mt-1 text-[10px] text-gray-600">{formatWhen(item.created_at)}</p>
+                    <p className="mt-1 text-[10px] text-gray-400">{formatWhen(item.created_at)}</p>
                   </div>
                   <button
                     type="button"
                     onClick={(event) => handleDismiss(event, item)}
-                    className="shrink-0 self-start rounded px-1.5 py-0.5 text-xs text-gray-500 hover:bg-gray-800 hover:text-gray-300"
+                    className="shrink-0 self-start rounded px-1.5 py-0.5 text-xs text-gray-400 hover:bg-gray-800 hover:text-gray-300"
                     title="Dismiss"
                   >
                     ×

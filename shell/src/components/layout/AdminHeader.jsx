@@ -142,7 +142,7 @@ export default function AdminHeader({ sidebarCollapsed, onToggleSidebar }) {
                   Nidus
                 </span>
               </h1>
-              <p className="hidden text-[10px] font-medium text-gray-500 sm:block sm:text-xs">
+              <p className="hidden text-[10px] font-medium text-gray-400 sm:block sm:text-xs">
                 Admin Console
               </p>
             </div>
@@ -156,11 +156,11 @@ export default function AdminHeader({ sidebarCollapsed, onToggleSidebar }) {
               <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
             </span>
             <span className="truncate">Session active</span>
-            <span className="text-gray-600">·</span>
+            <span className="text-gray-400">·</span>
             <span className="truncate font-medium text-gray-300">{pageLabel}</span>
             {showBusinessDate && businessDate && (
               <>
-                <span className="text-gray-600">·</span>
+                <span className="text-gray-400">·</span>
                 <span className="truncate text-gray-400">Business Date: <span className="font-medium text-gray-300">{businessDate}</span></span>
               </>
             )}
@@ -178,7 +178,7 @@ export default function AdminHeader({ sidebarCollapsed, onToggleSidebar }) {
             <p className="max-w-[180px] truncate text-sm font-medium text-gray-200 md:max-w-[240px]">
               {adminUser?.full_name || adminUser?.email || 'Admin user'}
             </p>
-            <p className="max-w-[180px] truncate text-xs text-gray-500 md:max-w-[240px]">
+            <p className="max-w-[180px] truncate text-xs text-gray-400 md:max-w-[240px]">
               {adminUser?.email}
             </p>
           </div>
@@ -200,7 +200,7 @@ export default function AdminHeader({ sidebarCollapsed, onToggleSidebar }) {
                 <p className="truncate text-sm font-medium text-gray-100">
                   {adminUser?.full_name || 'Admin user'}
                 </p>
-                <p className="truncate text-xs text-gray-500">{adminUser?.email}</p>
+                <p className="truncate text-xs text-gray-400">{adminUser?.email}</p>
                 <div className="mt-2">
                   <AdminBadge label={ROLE_LABELS[role] || role} variant={role} />
                 </div>
@@ -242,12 +242,12 @@ export default function AdminHeader({ sidebarCollapsed, onToggleSidebar }) {
         </div>
       </div>
 
-      <div className="flex items-center gap-2 border-t border-gray-800 px-3 py-2 text-xs text-gray-500 md:hidden">
+      <div className="flex items-center gap-2 border-t border-gray-800 px-3 py-2 text-xs text-gray-400 md:hidden">
         <span className="relative flex h-2 w-2 shrink-0">
           <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
         </span>
         <span>Session active</span>
-        <span className="text-gray-600">·</span>
+        <span className="text-gray-400">·</span>
         <span className="truncate font-medium text-gray-300">{pageLabel}</span>
       </div>
     </header>
