@@ -95,6 +95,12 @@ export async function loadAdminFieldHelp(keys, { formKey = '', db = null } = {})
   const wanted = [...new Set((keys || []).filter(Boolean))]
   if (!wanted.length) return {}
   const client = db || getAdminDb()
+  // admin.field_help is readable only when signed in (SQL v250). Before sign-in (the sign-in page) every
+  // request failed with 401 (v1360 gate, Admin crawl): show plain labels instead of asking.
+  if (client.auth?.getSession) {
+    const { data } = await client.auth.getSession().catch(() => ({ data: null }))
+    if (!data?.session) return {}
+  }
   await ensureFreshCache(client)
   const cache = readCache()
   const result = {}
