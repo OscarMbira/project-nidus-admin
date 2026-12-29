@@ -451,6 +451,8 @@ export const DEFAULT_NAV_SECTIONS = [
           { label: 'Menu Placements', path: '/system/menu-placements', roles: ['super_admin', 'system_admin'] },
           { label: 'Menu Sections & Slots', path: '/system/menu-sections', roles: ['super_admin', 'system_admin'] },
           { label: 'Register Custom Field Limits', path: '/system/register-custom-fields', roles: ['super_admin', 'system_admin'] },
+          // v280 (monorepo v1363): add-on modules — flags, plan settings, early access
+          { label: 'Modules', path: '/system/modules', roles: ['super_admin', 'system_admin'], activePaths: ['/system/modules/'] },
         ],
       },
       {

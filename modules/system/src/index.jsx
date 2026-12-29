@@ -7,6 +7,8 @@ import MenuPlacementFormPage from './pages/MenuPlacementFormPage.jsx'
 import MenuSectionsPage from './pages/MenuSectionsPage.jsx'
 import MenuSectionFormPage from './pages/MenuSectionFormPage.jsx'
 import RegisterCustomFieldLimitsPage from './pages/RegisterCustomFieldLimitsPage.jsx'
+import ModulesPage from './pages/ModulesPage.jsx'
+import ModuleDetailPage from './pages/ModuleDetailPage.jsx'
 import BackgroundJobsPage from './pages/BackgroundJobsPage.jsx'
 import BackgroundJobDetailPage from './pages/BackgroundJobDetailPage.jsx'
 import BackgroundJobHousekeepingPage from './pages/BackgroundJobHousekeepingPage.jsx'
@@ -52,6 +54,9 @@ export default function SystemRoutes() {
       <Route path="menu-sections" element={<MenuSectionsPage />} />
       <Route path="menu-section-form" element={<MenuSectionFormPage />} />
       <Route path="register-custom-fields" element={<RegisterCustomFieldLimitsPage />} />
+      {/* v280 (monorepo v1363): add-on modules */}
+      <Route path="modules" element={<ModulesPage />} />
+      <Route path="modules/:code" element={<ModuleDetailPage />} />
       {/* v219 (monorepo v1352): background jobs catalogue, runs and work items */}
       <Route path="background-jobs" element={<BackgroundJobsPage />} />
       {/* monorepo v1352 Slice 3: housekeeping settings (static paths before :code) */}
