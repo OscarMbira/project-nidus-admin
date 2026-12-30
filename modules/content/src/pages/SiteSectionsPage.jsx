@@ -14,11 +14,13 @@ import {
   effectiveSiteSection,
   fetchSiteContent,
   fetchSitePages,
+  fetchSiteProducts,
   fetchSiteSections,
   publishSiteSections,
   reorderSiteSections,
   saveSiteSectionDraft,
   sitePreviewUrl,
+  PRODUCT_HOME_PAGES,
   siteSectionStatus,
   siteSectionTypeLabel,
   getDisplayRowNumber,
@@ -48,16 +50,18 @@ export default function SiteSectionsPage() {
   const [rows, setRows] = useState([])
   const [pages, setPages] = useState([])
   const [brandUrl, setBrandUrl] = useState('')
+  const [products, setProducts] = useState([])
   const [busy, setBusy] = useState('')
   const [newType, setNewType] = useState('feature_grid')
   const [newKey, setNewKey] = useState('')
 
   const loadData = async () => {
     // Independent reads in parallel (Admin rule 19).
-    const [s, p, c] = await Promise.all([fetchSiteSections(), fetchSitePages(), fetchSiteContent()])
-    if (s.error || p.error || c.error) showError(String(s.error || p.error || c.error))
+    const [s, p, c, prod] = await Promise.all([fetchSiteSections(), fetchSitePages(), fetchSiteContent(), fetchSiteProducts()])
+    if (s.error || p.error || c.error || prod.error) showError(String(s.error || p.error || c.error || prod.error))
     setRows(s.data || [])
     setPages(p.data || [])
+    setProducts(prod.data || [])
     setBrandUrl((c.data || []).find((r) => r.content_key === 'brand.url')?.content_value || '')
     setLoading(false)
   }
@@ -69,7 +73,7 @@ export default function SiteSectionsPage() {
       .filter((p) => p.page_kind === 'solution' || withSections.has(p.slug))
       .sort((a, b) => a.title.localeCompare(b.title))
       .map((p) => ({ value: p.slug, label: `${p.title} (/${p.slug})` }))
-    return [{ value: 'home', label: 'Homepage (/)' }, ...list]
+    return [{ value: 'home', label: 'Homepage (/)' }, ...PRODUCT_HOME_PAGES.map((p) => ({ value: p.value, label: p.label })), ...list]
   }, [pages, rows])
 
   const sections = useMemo(() => rows
@@ -103,12 +107,15 @@ export default function SiteSectionsPage() {
   const toggleShown = (s) => run(s.id, () => saveSiteSectionDraft(s.id, { is_active: !s.shown }), `${s.section_key} will be ${s.shown ? 'hidden' : 'shown'} when you publish.`)
 
   const openPreview = async () => {
-    if (!brandUrl) { showError('Set brand.url under Public Site Products → Brand copy first.'); return }
+    const productHome = PRODUCT_HOME_PAGES.find((p) => p.value === pageSlug)
+    const landing = productHome ? (products.find((r) => r.slug === productHome.product)?.landing_url || '') : ''
+    if (productHome && !landing) { showError('Set the product landing URL under Public Site Products first.'); return }
+    if (!productHome && !brandUrl) { showError('Set brand.url under Public Site Products → Brand copy first.'); return }
     // Open the tab first (pop-up blockers allow it only straight from the click), then point it at the preview.
     const win = window.open('', '_blank')
     const { data, error } = await createSitePreviewToken()
     if (error || !data) { win?.close(); showError(String(error || 'Could not create a preview link')); return }
-    const url = sitePreviewUrl(brandUrl, pageSlug, data)
+    const url = sitePreviewUrl(brandUrl, pageSlug, data, landing)
     if (win) win.location.href = url
     else window.open(url, '_blank', 'noopener,noreferrer')
   }
@@ -142,7 +149,7 @@ export default function SiteSectionsPage() {
         <div>
           <h1 className="text-2xl font-semibold text-gray-900 dark:text-gray-100">Site Sections</h1>
           <p className="text-sm text-gray-500 dark:text-gray-400">
-            Marketing sections of the brand site. Changes are drafts until you publish; use Preview to check them on the real site first.
+            Marketing sections of the brand site and the three product homepages. Changes are drafts until you publish; use Preview to check them on the real site first.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">

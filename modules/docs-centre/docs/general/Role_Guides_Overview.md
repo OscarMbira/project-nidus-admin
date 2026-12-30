@@ -1,7 +1,8 @@
-﻿# Role Guides Overview
+﻿# Operator roles
 
-Admin documentation for this area. Edit this file in the module `docs/` folder; CI syncs to Supabase Storage on push to main.
+Admin is invite-only. Use the role you were given.
 
-## Overview
+- Super admin and system admin can change system settings, modules and organisation data actions that the screen allows.
+- Content admin can edit site sections and documentation when those permissions are granted.
 
-Describe workflows, permissions, and common tasks here.
+Do not use a customer account to change Admin settings. Customer Help lives in Platform, Simulator and Planner. Operator guides stay in this Documentation Centre.

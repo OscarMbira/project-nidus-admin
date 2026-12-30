@@ -300,12 +300,29 @@ export const reorderSiteSections = (pageSlug, keys) => rpc('admin_reorder_site_s
 export const publishSiteSections = (pageSlug) => rpc('admin_publish_site_sections', { p_page_slug: pageSlug })
 export const createSitePreviewToken = () => rpc('admin_create_site_preview_token')
 
+const PRODUCT_HOME_PREVIEW = {
+  'platform-home': 'platform',
+  'simulator-home': 'simulator',
+  'planner-home': 'planner',
+}
+
 /** Brand-site address of a page with a preview link (brand.url from site_content). */
-export function sitePreviewUrl(brandUrl, pageSlug, token) {
+export function sitePreviewUrl(brandUrl, pageSlug, token, productLandingUrl) {
+  const productSlug = PRODUCT_HOME_PREVIEW[pageSlug]
+  if (productSlug) {
+    const base = String(productLandingUrl || '').replace(/\/+$/, '')
+    return `${base}/?preview=${encodeURIComponent(token)}`
+  }
   const base = String(brandUrl || '').replace(/\/+$/, '')
   const path = pageSlug === 'home' ? '/' : `/${pageSlug}`
   return `${base}${path}?preview=${encodeURIComponent(token)}`
 }
+
+export const PRODUCT_HOME_PAGES = [
+  { value: 'platform-home', label: 'Platform home', product: 'platform' },
+  { value: 'simulator-home', label: 'Simulator home', product: 'simulator' },
+  { value: 'planner-home', label: 'Planner home', product: 'planner' },
+]
 
 export const SITE_ASSET_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/svg+xml']
 export const SITE_ASSET_MAX_BYTES = 2 * 1024 * 1024

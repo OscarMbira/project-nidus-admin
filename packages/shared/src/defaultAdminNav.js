@@ -453,6 +453,8 @@ export const DEFAULT_NAV_SECTIONS = [
           { label: 'Register Custom Field Limits', path: '/system/register-custom-fields', roles: ['super_admin', 'system_admin'] },
           // v280 (monorepo v1363): add-on modules — flags, plan settings, early access
           { label: 'Modules', path: '/system/modules', roles: ['super_admin', 'system_admin'], activePaths: ['/system/modules/'] },
+          // v283 (monorepo v1365): Early Warning signal defaults
+          { label: 'Early Warning Defaults', path: '/system/early-warning', roles: ['super_admin', 'system_admin'], activePaths: ['/system/early-warning/'] },
         ],
       },
       {

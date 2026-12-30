@@ -86,6 +86,7 @@ describe('service calls', () => {
   it('builds the preview address for home and Solutions pages', () => {
     expect(sitePreviewUrl('https://nidus.test/', 'home', 'abc')).toBe('https://nidus.test/?preview=abc')
     expect(sitePreviewUrl('https://nidus.test', 'solutions/pmo', 'abc')).toBe('https://nidus.test/solutions/pmo?preview=abc')
+    expect(sitePreviewUrl('https://nidus.test', 'platform-home', 'abc', 'http://localhost:5173/')).toBe('http://localhost:5173/?preview=abc')
   })
 
   it('checks image type and size before uploading', async () => {

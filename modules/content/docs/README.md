@@ -11,4 +11,5 @@ Markdown files in this folder are the **source of truth** for admin documentatio
 | Guide | Topic |
 |-------|--------|
 | `Content_CMS_Guide.md` | Documentation CMS / help content |
+| `Site_Sections_Guide.md` | Brand-site and product homepage sections (draft, preview, publish) |
 | `Global_Template_Library_Guide.md` | Global Template Library (author, lifecycle, publish/sync) |

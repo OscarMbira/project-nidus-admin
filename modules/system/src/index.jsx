@@ -9,6 +9,8 @@ import MenuSectionFormPage from './pages/MenuSectionFormPage.jsx'
 import RegisterCustomFieldLimitsPage from './pages/RegisterCustomFieldLimitsPage.jsx'
 import ModulesPage from './pages/ModulesPage.jsx'
 import ModuleDetailPage from './pages/ModuleDetailPage.jsx'
+import EarlyWarningDefaultsPage from './pages/EarlyWarningDefaultsPage.jsx'
+import EarlyWarningSignalEditPage from './pages/EarlyWarningSignalEditPage.jsx'
 import BackgroundJobsPage from './pages/BackgroundJobsPage.jsx'
 import BackgroundJobDetailPage from './pages/BackgroundJobDetailPage.jsx'
 import BackgroundJobHousekeepingPage from './pages/BackgroundJobHousekeepingPage.jsx'
@@ -57,6 +59,8 @@ export default function SystemRoutes() {
       {/* v280 (monorepo v1363): add-on modules */}
       <Route path="modules" element={<ModulesPage />} />
       <Route path="modules/:code" element={<ModuleDetailPage />} />
+      <Route path="early-warning" element={<EarlyWarningDefaultsPage />} />
+      <Route path="early-warning/:code" element={<EarlyWarningSignalEditPage />} />
       {/* v219 (monorepo v1352): background jobs catalogue, runs and work items */}
       <Route path="background-jobs" element={<BackgroundJobsPage />} />
       {/* monorepo v1352 Slice 3: housekeeping settings (static paths before :code) */}
