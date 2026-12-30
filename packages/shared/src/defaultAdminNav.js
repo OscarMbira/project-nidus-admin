@@ -455,6 +455,7 @@ export const DEFAULT_NAV_SECTIONS = [
           { label: 'Modules', path: '/system/modules', roles: ['super_admin', 'system_admin'], activePaths: ['/system/modules/'] },
           // v283 (monorepo v1365): Early Warning signal defaults
           { label: 'Early Warning Defaults', path: '/system/early-warning', roles: ['super_admin', 'system_admin'], activePaths: ['/system/early-warning/'] },
+          { label: 'Lessons to Risks Defaults', path: '/system/lessons-to-risks', roles: ['super_admin', 'system_admin'], activePaths: ['/system/lessons-to-risks/'] },
         ],
       },
       {
