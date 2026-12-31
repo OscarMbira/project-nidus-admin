@@ -13,6 +13,7 @@ import EarlyWarningDefaultsPage from './pages/EarlyWarningDefaultsPage.jsx'
 import EarlyWarningSignalEditPage from './pages/EarlyWarningSignalEditPage.jsx'
 import LessonsToRisksDefaultsPage from './pages/LessonsToRisksDefaultsPage.jsx'
 import BenefitsAfterClosureDefaultsPage from './pages/BenefitsAfterClosureDefaultsPage.jsx'
+import FieldCaptureDefaultsPage from './pages/FieldCaptureDefaultsPage.jsx'
 import BackgroundJobsPage from './pages/BackgroundJobsPage.jsx'
 import BackgroundJobDetailPage from './pages/BackgroundJobDetailPage.jsx'
 import BackgroundJobHousekeepingPage from './pages/BackgroundJobHousekeepingPage.jsx'
@@ -67,6 +68,8 @@ export default function SystemRoutes() {
       <Route path="lessons-to-risks" element={<LessonsToRisksDefaultsPage />} />
       {/* v285 (monorepo v1368): benefits after closure defaults */}
       <Route path="benefits-after-closure" element={<BenefitsAfterClosureDefaultsPage />} />
+      {/* v287 (monorepo v1369): offline field capture defaults */}
+      <Route path="field-capture" element={<FieldCaptureDefaultsPage />} />
       {/* v219 (monorepo v1352): background jobs catalogue, runs and work items */}
       <Route path="background-jobs" element={<BackgroundJobsPage />} />
       {/* monorepo v1352 Slice 3: housekeeping settings (static paths before :code) */}

@@ -457,6 +457,7 @@ export const DEFAULT_NAV_SECTIONS = [
           { label: 'Early Warning Defaults', path: '/system/early-warning', roles: ['super_admin', 'system_admin'], activePaths: ['/system/early-warning/'] },
           { label: 'Lessons to Risks Defaults', path: '/system/lessons-to-risks', roles: ['super_admin', 'system_admin'], activePaths: ['/system/lessons-to-risks/'] },
           { label: 'Benefits After Closure Defaults', path: '/system/benefits-after-closure', roles: ['super_admin', 'system_admin'], activePaths: ['/system/benefits-after-closure/'] },
+          { label: 'Field Capture Defaults', path: '/system/field-capture', roles: ['super_admin', 'system_admin'], activePaths: ['/system/field-capture/'] },
         ],
       },
       {
