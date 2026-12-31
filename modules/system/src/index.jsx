@@ -16,6 +16,7 @@ import BenefitsAfterClosureDefaultsPage from './pages/BenefitsAfterClosureDefaul
 import FieldCaptureDefaultsPage from './pages/FieldCaptureDefaultsPage.jsx'
 import MessagingApprovalsPage from './pages/MessagingApprovalsPage.jsx'
 import PortalDefaultsPage from './pages/PortalDefaultsPage.jsx'
+import DonorReportingDefaultsPage from './pages/DonorReportingDefaultsPage.jsx'
 import BackgroundJobsPage from './pages/BackgroundJobsPage.jsx'
 import BackgroundJobDetailPage from './pages/BackgroundJobDetailPage.jsx'
 import BackgroundJobHousekeepingPage from './pages/BackgroundJobHousekeepingPage.jsx'
@@ -75,6 +76,7 @@ export default function SystemRoutes() {
       {/* v288 (monorepo v1370): approvals on the move — defaults, provider, usage and top-ups */}
       <Route path="messaging-approvals" element={<MessagingApprovalsPage />} />
       <Route path="portal-defaults" element={<PortalDefaultsPage />} />
+      <Route path="donor-reporting-defaults" element={<DonorReportingDefaultsPage />} />
       {/* v219 (monorepo v1352): background jobs catalogue, runs and work items */}
       <Route path="background-jobs" element={<BackgroundJobsPage />} />
       {/* monorepo v1352 Slice 3: housekeeping settings (static paths before :code) */}
