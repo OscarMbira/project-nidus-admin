@@ -13,6 +13,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import {
   calibrateSimAiAssessment,
   fetchSimAiScenario,
+  fetchSimCompetencies,
   PermissionGate,
   reviewSimAiFlag,
   updateSimAiScenario,
@@ -48,7 +49,7 @@ const TABS = [
   { value: 'audit', label: 'Audit details' },
 ]
 const blankCriterion = () => ({
-  criterion_key: '', title: '', description: '', weight: 1, applies_to: 'both', sort_order: 100, is_active: true,
+  criterion_key: '', title: '', description: '', weight: 1, applies_to: 'both', sort_order: 100, is_active: true, competency_key: '',
   levels: [1, 2, 3, 4].map((level) => ({ level, descriptor: '' })), isNew: true,
 })
 const scoringForm = (s) => ({
@@ -73,6 +74,7 @@ export default function AiAssessorScenarioPage() {
   const [scoringBase, setScoringBase] = useState(scoringForm(null))
   const [levels, setLevels] = useState({}) // assessmentId → {criterion_key: level}
   const [openAssessment, setOpenAssessment] = useState(null)
+  const [competencies, setCompetencies] = useState([]) // v291 (monorepo v1373, T6a)
 
   const load = async () => {
     setLoading(true)
@@ -84,6 +86,12 @@ export default function AiAssessorScenarioPage() {
     setLoading(false)
   }
   useEffect(() => { load() }, [id])
+  useEffect(() => {
+    let cancelled = false
+    fetchSimCompetencies().then(({ data }) => { if (!cancelled) setCompetencies(Array.isArray(data) ? data : []) })
+    return () => { cancelled = true }
+  }, [])
+  const competencyLabel = (key) => competencies.find((c) => c.key === key)?.label || key
 
   const isDirty = useMemo(() => canEdit && (Boolean(edit) || JSON.stringify(scoring) !== JSON.stringify(scoringBase)), [edit, scoring, scoringBase, canEdit])
   const { requestNavigation } = useUnsavedChangesGuard(isDirty, 'You have unsaved changes to this scenario.')
@@ -205,6 +213,12 @@ export default function AiAssessorScenarioPage() {
                   <option value="run_end">The whole run</option>
                 </select>
               </AdminField>
+              <AdminField helpKey="admin.sim_scenario_rubrics.competency_key" htmlFor="fh-sim-scenario-rubrics-competency-key" label="Competency">
+                <select id="fh-sim-scenario-rubrics-competency-key" className={inputClass} value={edit.competency_key || ''} onChange={(e) => setEdit((c) => ({ ...c, competency_key: e.target.value }))}>
+                  <option value="">None</option>
+                  {competencies.map((c) => <option key={c.key} value={c.key}>{c.label}</option>)}
+                </select>
+              </AdminField>
               {edit.levels.map((l, i) => (
                 <div key={l.level} className="md:col-span-3">
                   <AdminField helpKey="admin.sim_scenario_rubrics.level_descriptor" label={`Level ${l.level}${l.level === 1 ? ' (lowest)' : l.level === 4 ? ' (highest)' : ''}`} required>
@@ -233,6 +247,7 @@ export default function AiAssessorScenarioPage() {
                 { key: 'criterion_key', label: 'Key', render: (r) => <span className="font-mono text-blue-600 dark:text-blue-400">{r.criterion_key}</span> },
                 { key: 'weight', label: 'Weight' },
                 { key: 'applies_to', label: 'Used for' },
+                { key: 'competency_key', label: 'Competency', render: (r) => (r.competency_key ? competencyLabel(r.competency_key) : '—') },
                 { key: 'is_active', label: 'In use', render: (r) => (r.is_active ? 'Yes' : 'No') },
                 {
                   key: 'actions', label: 'Actions', sortable: false,

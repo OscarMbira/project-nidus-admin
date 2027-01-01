@@ -461,6 +461,7 @@ export const DEFAULT_NAV_SECTIONS = [
           { label: 'Messaging & Approvals', path: '/system/messaging-approvals', roles: ['super_admin', 'system_admin'], activePaths: ['/system/messaging-approvals/'] },
           { label: 'Portal Defaults', path: '/system/portal-defaults', roles: ['super_admin', 'system_admin'], activePaths: ['/system/portal-defaults/'] },
           { label: 'Donor Reporting Defaults', path: '/system/donor-reporting-defaults', roles: ['super_admin', 'system_admin'], activePaths: ['/system/donor-reporting-defaults/'] },
+          { label: 'Training Teams', path: '/system/training-teams', roles: ['super_admin', 'system_admin'], activePaths: ['/system/training-teams/'] },
         ],
       },
       {
